@@ -1,0 +1,76 @@
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Etiqueta a publicar (por ejemplo v0.1.0)
+        required: true
+
+permissions:
+  contents: write
+
+jobs:
+  deb:
+    name: Compilar .deb · ${{ matrix.arch }}
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    container: debian:trixie
+    steps:
+      - name: Dependencias de compilación
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends cargo rustc build-essential pkg-config libgtk-4-dev iproute2 ca-certificates git
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - name: Comprobar que la etiqueta coincide con Cargo.toml
+        env:
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          version="$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)"
+          [ "v$version" = "$TAG" ] || { echo "La etiqueta $TAG no coincide con la versión $version de Cargo.toml" >&2; exit 1; }
+      - name: Empaquetar (compila y prueba)
+        run: bash scripts/build-deb.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: deb-${{ matrix.arch }}
+          path: dist/*.deb
+          if-no-files-found: error
+
+  publish:
+    name: Publicar el release
+    needs: deb
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.inputs.tag || github.ref }}
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: deb-*
+          merge-multiple: true
+          path: artefactos
+      - name: Sumas de verificación
+        working-directory: artefactos
+        run: |
+          sha256sum *.deb > SHA256SUMS
+          cat SHA256SUMS
+      - name: Crear o actualizar el release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.inputs.tag || github.ref_name }}
+        run: |
+          if ! gh release view "$TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$TAG" --repo "$GITHUB_REPOSITORY" --title "ChromeOS System Manager ${TAG#v}" --notes-file .github/release-notes.md
+          fi
+          gh release upload "$TAG" artefactos/* --clobber --repo "$GITHUB_REPOSITORY"

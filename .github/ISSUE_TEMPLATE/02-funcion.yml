@@ -1,0 +1,30 @@
+name: Propuesta de función
+description: Una mejora o un panel nuevo
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problema
+    attributes:
+      label: Qué problema resuelve
+    validations:
+      required: true
+  - type: textarea
+    id: propuesta
+    attributes:
+      label: Qué propones
+      description: Si modifica el sistema, indica qué confirmación pediría y cómo se evita el daño.
+    validations:
+      required: true
+  - type: textarea
+    id: alternativas
+    attributes:
+      label: Alternativas consideradas
+  - type: checkboxes
+    id: reglas
+    attributes:
+      label: Compatibilidad con los principios del proyecto
+      options:
+        - label: Mantiene Rust + GTK4, sin telemetría ni red.
+          required: true
+        - label: No intenta saltarse el aislamiento de Crostini.
+          required: true

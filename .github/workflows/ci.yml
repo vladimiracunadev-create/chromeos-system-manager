@@ -1,0 +1,45 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  debian:
+    name: Debian Trixie · ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: amd64
+            runner: ubuntu-24.04
+          - arch: arm64
+            runner: ubuntu-24.04-arm
+    runs-on: ${{ matrix.runner }}
+    container: debian:trixie
+    steps:
+      - name: Dependencias de compilación
+        run: |
+          apt-get update
+          apt-get install -y --no-install-recommends cargo rustc build-essential pkg-config libgtk-4-dev iproute2 ca-certificates git
+      - uses: actions/checkout@v4
+      - name: Probar el núcleo
+        run: cargo test --locked --no-default-features
+      - name: Compilar la interfaz GTK
+        run: cargo check --locked --all-features
+      - name: Empaquetar .deb
+        run: bash scripts/build-deb.sh
+      - name: Inspeccionar el paquete
+        run: |
+          dpkg-deb --info dist/*.deb
+          dpkg-deb --contents dist/*.deb
+      - uses: actions/upload-artifact@v4
+        with:
+          name: debian-${{ matrix.arch }}
+          path: dist/*.deb
+          if-no-files-found: error

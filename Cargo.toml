@@ -1,0 +1,19 @@
+[package]
+name = "chromeos-system-manager"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+repository = "https://github.com/vladimiracunadev-create/chromeos-system-manager"
+readme = "README.md"
+keywords = ["chromeos","crostini","debian","gtk4","diagnostics"]
+categories = ["command-line-utilities"]
+rust-version = "1.85"
+description = "Desktop maintenance and diagnostics for Debian on ChromeOS"
+[features]
+default = ["gui"]
+gui = ["dep:gtk"]
+[dependencies]
+gtk = { package = "gtk4", version = "0.9", optional = true }
+[profile.release]
+lto = "thin"
+strip = true

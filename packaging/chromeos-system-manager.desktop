@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=ChromeOS System Manager
+Comment=Linux guest diagnostics and maintenance
+Comment[es]=Diagnóstico y mantenimiento del entorno Linux
+Exec=chromeos-system-manager
+Icon=utilities-system-monitor
+Terminal=false
+Categories=System;Monitor;Utility;
+StartupNotify=true
