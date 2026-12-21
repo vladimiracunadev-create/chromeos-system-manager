@@ -30,7 +30,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends cargo rustc build-essential pkg-config libgtk-4-dev iproute2 ca-certificates git
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
       - name: Comprobar que la etiqueta coincide con Cargo.toml
@@ -41,7 +41,7 @@ jobs:
           [ "v$version" = "$TAG" ] || { echo "La etiqueta $TAG no coincide con la versión $version de Cargo.toml" >&2; exit 1; }
       - name: Empaquetar (compila y prueba)
         run: bash scripts/build-deb.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: deb-${{ matrix.arch }}
           path: dist/*.deb
@@ -52,10 +52,10 @@ jobs:
     needs: deb
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           ref: ${{ github.event.inputs.tag || github.ref }}
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v8
         with:
           pattern: deb-*
           merge-multiple: true
