@@ -78,19 +78,45 @@ Requiere **Debian 13 (Trixie)**, en `amd64` o `arm64`. Tienes dos caminos.
 
 ### A — Paquete `.deb` del release (recomendado)
 
-Pega el bloque completo en la **Terminal de Linux** (no en el navegador). Descarga el paquete de tu arquitectura directamente en Linux, verifica su suma y lo instala; no importa en qué carpeta estés ni dónde guarde archivos el navegador. Al terminar, escribe `chromeos-system-manager`.
+### Paso 0 — ¿Intel/AMD o ARM?
+
+En la **Terminal de Linux** escribe:
 
 ```bash
-cd "$(mktemp -d)"
-V=0.1.0; A="$(dpkg --print-architecture)"
-URL="https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/download/v$V"
-curl -fsSLO "$URL/chromeos-system-manager_${V}_${A}.deb"
-curl -fsSLO "$URL/SHA256SUMS"
-sha256sum -c SHA256SUMS --ignore-missing
-sudo apt install "./chromeos-system-manager_${V}_${A}.deb"
+dpkg --print-architecture
 ```
 
-> **No uses el doble clic ni el navegador de ChromeOS para el `.deb`.** Desde ChromeOS 145 no instala nada, y un archivo guardado en *Descargas* no está en la carpeta de Linux, por eso `apt` dice «Unsupported file». El bloque de arriba evita ambos problemas.
+Si responde `amd64`, usa el primer bloque. Si responde `arm64`, usa el segundo.
+
+### Paso 1 — instalar (`amd64`, Intel o AMD)
+
+ChromeOS no instala `.deb` con doble clic. Copia estas cuatro líneas en la Terminal de Linux, una vez, y pulsa Enter:
+
+```bash
+cd ~
+curl -LO https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/download/v0.1.0/chromeos-system-manager_0.1.0_amd64.deb
+curl -LO https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/download/v0.1.0/SHA256SUMS
+sha256sum --check --ignore-missing SHA256SUMS
+sudo apt install ./chromeos-system-manager_0.1.0_amd64.deb
+```
+
+Cuando `sha256sum` diga `OK`, `apt` pedirá confirmar: responde `S` (o `Y`).
+
+### Paso 1 — instalar (`arm64`)
+
+```bash
+cd ~
+curl -LO https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/download/v0.1.0/chromeos-system-manager_0.1.0_arm64.deb
+curl -LO https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/download/v0.1.0/SHA256SUMS
+sha256sum --check --ignore-missing SHA256SUMS
+sudo apt install ./chromeos-system-manager_0.1.0_arm64.deb
+```
+
+### Paso 2 — abrir
+
+Aparece en el lanzador, en **Aplicaciones de Linux**, como **ChromeOS System Manager**. También: escribe `chromeos-system-manager` en la Terminal. No lo ejecutes con `sudo`.
+
+Desinstalar: `sudo apt remove chromeos-system-manager`.
 
 ### B — Compilar desde las fuentes
 

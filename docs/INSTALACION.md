@@ -15,23 +15,47 @@ Comprueba tu arquitectura: `dpkg --print-architecture`.
 
 **Configuración → Avanzado → Desarrolladores → Entorno de desarrollo de Linux → Activar.** Instala Debian en un contenedor; no requiere el modo desarrollador. Después abre la **Terminal** desde el lanzador.
 
-## Opción A — `.deb` del release
+## Opción A — `.deb` del release (recomendada)
 
-Pega el bloque completo en la **Terminal de Linux** (no en el navegador). Descarga el paquete de tu arquitectura directamente en Linux, verifica su suma y lo instala; no importa en qué carpeta estés ni dónde guarde archivos el navegador. Al terminar, escribe `chromeos-system-manager`.
+#### Paso 0 — ¿Intel/AMD o ARM?
+
+En la **Terminal de Linux** escribe:
 
 ```bash
-cd "$(mktemp -d)"
-V=0.1.0; A="$(dpkg --print-architecture)"
-URL="https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/download/v$V"
-curl -fsSLO "$URL/chromeos-system-manager_${V}_${A}.deb"
-curl -fsSLO "$URL/SHA256SUMS"
-sha256sum -c SHA256SUMS --ignore-missing
-sudo apt install "./chromeos-system-manager_${V}_${A}.deb"
+dpkg --print-architecture
 ```
 
-Si prefieres descargar a mano desde [Releases](https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/latest), el archivo debe estar **dentro de Linux**: copia el `.deb` desde *Descargas* a *Archivos de Linux* con la aplicación Archivos, abre la Terminal y ejecuta `sudo apt install ./nombre-del-archivo.deb` desde esa carpeta (`ls` debe mostrarlo).
+Si responde `amd64`, usa el primer bloque. Si responde `arm64`, usa el segundo.
 
-> Desde ChromeOS 145 el doble clic sobre un `.deb` no instala nada.
+#### Paso 1 — instalar (`amd64`, Intel o AMD)
+
+ChromeOS no instala `.deb` con doble clic. Copia estas cuatro líneas en la Terminal de Linux, una vez, y pulsa Enter:
+
+```bash
+cd ~
+curl -LO https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/download/v0.1.0/chromeos-system-manager_0.1.0_amd64.deb
+curl -LO https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/download/v0.1.0/SHA256SUMS
+sha256sum --check --ignore-missing SHA256SUMS
+sudo apt install ./chromeos-system-manager_0.1.0_amd64.deb
+```
+
+Cuando `sha256sum` diga `OK`, `apt` pedirá confirmar: responde `S` (o `Y`).
+
+#### Paso 1 — instalar (`arm64`)
+
+```bash
+cd ~
+curl -LO https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/download/v0.1.0/chromeos-system-manager_0.1.0_arm64.deb
+curl -LO https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/download/v0.1.0/SHA256SUMS
+sha256sum --check --ignore-missing SHA256SUMS
+sudo apt install ./chromeos-system-manager_0.1.0_arm64.deb
+```
+
+#### Paso 2 — abrir
+
+Aparece en el lanzador, en **Aplicaciones de Linux**, como **ChromeOS System Manager**. También: escribe `chromeos-system-manager` en la Terminal. No lo ejecutes con `sudo`.
+
+Desinstalar: `sudo apt remove chromeos-system-manager`.
 
 ## Opción B — desde las fuentes
 
@@ -65,11 +89,13 @@ rm -r ~/.local/state/chromeos-system-manager   # opcional: borra el historial
 
 ## Problemas habituales
 
-| Síntoma | Causa y solución |
+| Lo que ves | Qué hacer |
 | --- | --- |
-| `Unsupported file ./…deb given on commandline` | El archivo no está en la carpeta actual de Linux (p. ej. quedó en *Descargas* de ChromeOS) o no es un `.deb`. Usa el bloque de la Opción A, que lo descarga en Linux. |
-| `Falta libgtk-4-dev` al compilar | `sudo apt install libgtk-4-dev` |
-| `rustc 1.85.1 is not supported by field-offset` | Usa el `Cargo.lock` del repositorio y `--locked`; fija una versión compatible |
-| La ventana no abre y aparece `Gtk-WARNING … accessibility bus` | Es un aviso inocuo de Crostini; la ventana debería abrir igualmente |
-| «No disponible: uv» en Limpieza | `uv` no está instalado; no es un error |
-| En Red: «No disponible: ss» | Instala `iproute2` |
+| `Unsupported file … given on commandline` | El `.deb` no está en la carpeta donde estás. Ejecuta `cd ~` y repite el bloque completo: así se descarga ahí mismo |
+| `Unable to locate package` | Falta el `./` delante del nombre del archivo |
+| `curl: (22) … 404` | El nombre no coincide con el de tu arquitectura: revisa el Paso 0 |
+| `sha256sum` no dice `OK` | No instales el archivo; descárgalo de nuevo |
+| `dpkg: dependency problems` | `sudo apt --fix-broken install` |
+| `libgtk-4-1 … not installable` | Tu contenedor es anterior a Debian 13: actualízalo |
+| «No compatible» al hacer doble clic en el `.deb` | Es normal: se instala solo desde la Terminal, con los comandos de arriba |
+| Aviso `Gtk-WARNING … accessibility bus` | Es inocuo; la ventana abre igualmente |
