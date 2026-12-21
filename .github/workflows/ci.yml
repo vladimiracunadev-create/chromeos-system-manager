@@ -27,7 +27,7 @@ jobs:
         run: |
           apt-get update
           apt-get install -y --no-install-recommends cargo rustc build-essential pkg-config libgtk-4-dev iproute2 ca-certificates git
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - name: Probar el núcleo
         run: cargo test --locked --no-default-features
       - name: Compilar la interfaz GTK
