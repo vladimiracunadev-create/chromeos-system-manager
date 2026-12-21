@@ -78,16 +78,19 @@ Requiere **Debian 13 (Trixie)**, en `amd64` o `arm64`. Tienes dos caminos.
 
 ### A — Paquete `.deb` del release (recomendado)
 
-Descarga el `.deb` de tu arquitectura desde [Releases](https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/latest) y, en la Terminal de Linux:
+Pega el bloque completo en la **Terminal de Linux** (no en el navegador). Descarga el paquete de tu arquitectura directamente en Linux, verifica su suma y lo instala; no importa en qué carpeta estés ni dónde guarde archivos el navegador. Al terminar, escribe `chromeos-system-manager`.
 
 ```bash
-sha256sum -c SHA256SUMS --ignore-missing   # comprueba la descarga
-sudo apt install ./chromeos-system-manager_0.1.0_amd64.deb
+cd "$(mktemp -d)"
+V=0.1.0; A="$(dpkg --print-architecture)"
+URL="https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/download/v$V"
+curl -fsSLO "$URL/chromeos-system-manager_${V}_${A}.deb"
+curl -fsSLO "$URL/SHA256SUMS"
+sha256sum -c SHA256SUMS --ignore-missing
+sudo apt install "./chromeos-system-manager_${V}_${A}.deb"
 ```
 
-Después busca **ChromeOS System Manager** en el lanzador de Linux o ejecuta `chromeos-system-manager`. No lo ejecutes con `sudo`.
-
-> Desde ChromeOS 145 el doble clic sobre un `.deb` ya no instala nada; usa siempre `apt` desde la Terminal.
+> **No uses el doble clic ni el navegador de ChromeOS para el `.deb`.** Desde ChromeOS 145 no instala nada, y un archivo guardado en *Descargas* no está en la carpeta de Linux, por eso `apt` dice «Unsupported file». El bloque de arriba evita ambos problemas.
 
 ### B — Compilar desde las fuentes
 

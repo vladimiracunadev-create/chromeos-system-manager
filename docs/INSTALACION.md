@@ -17,17 +17,21 @@ Comprueba tu arquitectura: `dpkg --print-architecture`.
 
 ## Opción A — `.deb` del release
 
-1. Descarga desde [Releases](https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/latest) el `.deb` de tu arquitectura y `SHA256SUMS`.
-2. Verifica e instala:
+Pega el bloque completo en la **Terminal de Linux** (no en el navegador). Descarga el paquete de tu arquitectura directamente en Linux, verifica su suma y lo instala; no importa en qué carpeta estés ni dónde guarde archivos el navegador. Al terminar, escribe `chromeos-system-manager`.
 
 ```bash
+cd "$(mktemp -d)"
+V=0.1.0; A="$(dpkg --print-architecture)"
+URL="https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/download/v$V"
+curl -fsSLO "$URL/chromeos-system-manager_${V}_${A}.deb"
+curl -fsSLO "$URL/SHA256SUMS"
 sha256sum -c SHA256SUMS --ignore-missing
-sudo apt install ./chromeos-system-manager_0.1.0_amd64.deb
+sudo apt install "./chromeos-system-manager_${V}_${A}.deb"
 ```
 
-Si descargaste con el navegador de ChromeOS, el archivo queda en **Descargas**; muévelo a **Archivos de Linux** o copia desde `/mnt/chromeos/MyFiles/Downloads/`.
+Si prefieres descargar a mano desde [Releases](https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/latest), el archivo debe estar **dentro de Linux**: copia el `.deb` desde *Descargas* a *Archivos de Linux* con la aplicación Archivos, abre la Terminal y ejecuta `sudo apt install ./nombre-del-archivo.deb` desde esa carpeta (`ls` debe mostrarlo).
 
-> Desde ChromeOS 145 el doble clic sobre un `.deb` no instala nada: usa `apt` en la Terminal.
+> Desde ChromeOS 145 el doble clic sobre un `.deb` no instala nada.
 
 ## Opción B — desde las fuentes
 
@@ -63,6 +67,7 @@ rm -r ~/.local/state/chromeos-system-manager   # opcional: borra el historial
 
 | Síntoma | Causa y solución |
 | --- | --- |
+| `Unsupported file ./…deb given on commandline` | El archivo no está en la carpeta actual de Linux (p. ej. quedó en *Descargas* de ChromeOS) o no es un `.deb`. Usa el bloque de la Opción A, que lo descarga en Linux. |
 | `Falta libgtk-4-dev` al compilar | `sudo apt install libgtk-4-dev` |
 | `rustc 1.85.1 is not supported by field-offset` | Usa el `Cargo.lock` del repositorio y `--locked`; fija una versión compatible |
 | La ventana no abre y aparece `Gtk-WARNING … accessibility bus` | Es un aviso inocuo de Crostini; la ventana debería abrir igualmente |

@@ -1,5 +1,8 @@
 # Preguntas frecuentes
 
+**`apt` dice «Unsupported file … given on commandline».**
+El `.deb` no está en la carpeta donde ejecutas el comando (lo habitual: se guardó en *Descargas* de ChromeOS, fuera de Linux) o no se descargó completo. Ejecuta el bloque de instalación de [docs/INSTALACION.md](INSTALACION.md#opción-a--deb-del-release): descarga, verifica e instala dentro de Linux.
+
 **¿Sustituye a la configuración de ChromeOS?**
 No. Solo ve el contenedor Linux. No modifica ChromeOS, Android, el firmware ni los perfiles de Chrome.
 

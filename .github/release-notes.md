@@ -19,12 +19,19 @@ Primera versión pública: administrador de escritorio para Debian en Chromebook
 
 ## Instalar
 
+Pega el bloque completo en la **Terminal de Linux** (no en el navegador). Descarga el paquete de tu arquitectura directamente en Linux, verifica su suma y lo instala; no importa en qué carpeta estés ni dónde guarde archivos el navegador. Al terminar, escribe `chromeos-system-manager`.
+
 ```bash
+cd "$(mktemp -d)"
+V=0.1.0; A="$(dpkg --print-architecture)"
+URL="https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/download/v$V"
+curl -fsSLO "$URL/chromeos-system-manager_${V}_${A}.deb"
+curl -fsSLO "$URL/SHA256SUMS"
 sha256sum -c SHA256SUMS --ignore-missing
-sudo apt install ./chromeos-system-manager_0.1.0_amd64.deb
+sudo apt install "./chromeos-system-manager_${V}_${A}.deb"
 ```
 
-Requiere Debian 13 (Trixie). Desde ChromeOS 145 el doble clic sobre un `.deb` no instala nada: usa `apt` en la Terminal de Linux.
+Requiere Debian 13 (Trixie). Desde ChromeOS 145 el doble clic sobre un `.deb` no instala nada.
 
 ## Estado de la verificación
 
