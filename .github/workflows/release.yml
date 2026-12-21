@@ -41,7 +41,7 @@ jobs:
           [ "v$version" = "$TAG" ] || { echo "La etiqueta $TAG no coincide con la versión $version de Cargo.toml" >&2; exit 1; }
       - name: Empaquetar (compila y prueba)
         run: bash scripts/build-deb.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: deb-${{ matrix.arch }}
           path: dist/*.deb
