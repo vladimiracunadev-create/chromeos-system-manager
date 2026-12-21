@@ -17,39 +17,19 @@ Comprueba tu arquitectura: `dpkg --print-architecture`.
 
 ## Opción A — `.deb` del release (recomendada)
 
-#### Paso 0 — ¿Intel/AMD o ARM?
+#### Paso 1 — instalar
 
-En la **Terminal de Linux** escribe:
-
-```bash
-dpkg --print-architecture
-```
-
-Si responde `amd64`, usa el primer bloque. Si responde `arm64`, usa el segundo.
-
-#### Paso 1 — instalar (`amd64`, Intel o AMD)
-
-ChromeOS no instala `.deb` con doble clic. Copia estas cuatro líneas en la Terminal de Linux, una vez, y pulsa Enter:
+ChromeOS no instala `.deb` con doble clic. Abre la **Terminal de Linux**, copia estas cinco líneas, pégalas y pulsa Enter. Sirven para cualquier Chromebook (Intel, AMD o ARM): no tienes que elegir nada.
 
 ```bash
 cd ~
-curl -LO https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/download/v0.1.0/chromeos-system-manager_0.1.0_amd64.deb
+curl -LO https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/download/v0.1.0/chromeos-system-manager_0.1.0_$(dpkg --print-architecture).deb
 curl -LO https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/download/v0.1.0/SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
-sudo apt install ./chromeos-system-manager_0.1.0_amd64.deb
+sudo apt install ./chromeos-system-manager_0.1.0_$(dpkg --print-architecture).deb
 ```
 
 Cuando `sha256sum` diga `OK`, `apt` pedirá confirmar: responde `S` (o `Y`).
-
-#### Paso 1 — instalar (`arm64`)
-
-```bash
-cd ~
-curl -LO https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/download/v0.1.0/chromeos-system-manager_0.1.0_arm64.deb
-curl -LO https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/download/v0.1.0/SHA256SUMS
-sha256sum --check --ignore-missing SHA256SUMS
-sudo apt install ./chromeos-system-manager_0.1.0_arm64.deb
-```
 
 #### Paso 2 — abrir
 
@@ -93,7 +73,7 @@ rm -r ~/.local/state/chromeos-system-manager   # opcional: borra el historial
 | --- | --- |
 | `Unsupported file … given on commandline` | El `.deb` no está en la carpeta donde estás. Ejecuta `cd ~` y repite el bloque completo: así se descarga ahí mismo |
 | `Unable to locate package` | Falta el `./` delante del nombre del archivo |
-| `curl: (22) … 404` | El nombre no coincide con el de tu arquitectura: revisa el Paso 0 |
+| `curl: (22) … 404` | Esa arquitectura no tiene paquete publicado. Escribe `dpkg --print-architecture`: solo hay `amd64` y `arm64` |
 | `sha256sum` no dice `OK` | No instales el archivo; descárgalo de nuevo |
 | `dpkg: dependency problems` | `sudo apt --fix-broken install` |
 | `libgtk-4-1 … not installable` | Tu contenedor es anterior a Debian 13: actualízalo |

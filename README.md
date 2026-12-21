@@ -78,39 +78,19 @@ Requiere **Debian 13 (Trixie)**, en `amd64` o `arm64`. Tienes dos caminos.
 
 ### A — Paquete `.deb` del release (recomendado)
 
-### Paso 0 — ¿Intel/AMD o ARM?
+### Paso 1 — instalar
 
-En la **Terminal de Linux** escribe:
-
-```bash
-dpkg --print-architecture
-```
-
-Si responde `amd64`, usa el primer bloque. Si responde `arm64`, usa el segundo.
-
-### Paso 1 — instalar (`amd64`, Intel o AMD)
-
-ChromeOS no instala `.deb` con doble clic. Copia estas cuatro líneas en la Terminal de Linux, una vez, y pulsa Enter:
+ChromeOS no instala `.deb` con doble clic. Abre la **Terminal de Linux**, copia estas cinco líneas, pégalas y pulsa Enter. Sirven para cualquier Chromebook (Intel, AMD o ARM): no tienes que elegir nada.
 
 ```bash
 cd ~
-curl -LO https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/download/v0.1.0/chromeos-system-manager_0.1.0_amd64.deb
+curl -LO https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/download/v0.1.0/chromeos-system-manager_0.1.0_$(dpkg --print-architecture).deb
 curl -LO https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/download/v0.1.0/SHA256SUMS
 sha256sum --check --ignore-missing SHA256SUMS
-sudo apt install ./chromeos-system-manager_0.1.0_amd64.deb
+sudo apt install ./chromeos-system-manager_0.1.0_$(dpkg --print-architecture).deb
 ```
 
 Cuando `sha256sum` diga `OK`, `apt` pedirá confirmar: responde `S` (o `Y`).
-
-### Paso 1 — instalar (`arm64`)
-
-```bash
-cd ~
-curl -LO https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/download/v0.1.0/chromeos-system-manager_0.1.0_arm64.deb
-curl -LO https://github.com/vladimiracunadev-create/chromeos-system-manager/releases/download/v0.1.0/SHA256SUMS
-sha256sum --check --ignore-missing SHA256SUMS
-sudo apt install ./chromeos-system-manager_0.1.0_arm64.deb
-```
 
 ### Paso 2 — abrir
 
